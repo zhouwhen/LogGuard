@@ -1,0 +1,14 @@
+# 编译产物：每次编译都会重新生成，不进仓库
+*.o
+*.obj
+*.exe
+agents.md
+大作业定稿单-LogGuard.md
+
+
+# 程序运行时生成的文件
+report.txt
+
+# 编辑器和服务器的临时文件
+.vscode/
+Thumbs.db
