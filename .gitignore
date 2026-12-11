@@ -2,6 +2,8 @@
 *.o
 *.obj
 *.exe
+
+# ai辅助文档
 agents.md
 大作业定稿单-LogGuard.md
 
