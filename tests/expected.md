@@ -11,16 +11,18 @@
 
 | 编号 | 输入文件 | 命令 | 预期结果 | 实际结果 |
 |---|---|---|---|---|
-| T1 | `data/sample.log` | `.\audit.exe --input data/sample.log --out report.txt` | 共20条，成功17，失败3，失败率15.00%，不同IP6，不同账号6，告警0条 | 待填 |
-| T2 | `data/brute.log` | `.\audit.exe --input data/brute.log --out report.txt` | 共6条，全失败，告警1条，类型“暴力破解”，计数5，时间 10:00:00 ~ 10:01:20 | 待填 |
-| T3 | `data/stuffing.log` | `.\audit.exe --input data/stuffing.log --out report.txt` | 共5条，全失败，告警1条，类型“撞库”，计数5（不同 IP），时间 11:00:00 ~ 11:02:00 | 待填 |
-| T4 | `data/success_after_fail.log` | `.\audit.exe --input data/success_after_fail.log --out report.txt` | 共6条，成功1，失败5，告警1条，类型“失败后成功”，计数5，时间 09:00:00 ~ 09:50:00 | 待填 |
-| T5 | `data/bad.log` | `.\audit.exe --input data/bad.log --out report.txt` | 加载1条，坏行6条，告警0条，程序不崩溃 | 待填 |
-| T6 | `data/brute.log` | `.\audit.exe --input data/brute.log --window 60 --out report.txt` | 告警0条（6次失败跨度100秒，60秒窗口内最多4次，验证窗口边界为“≤ T”） | 待填 |
-| T7 | `data/brute.log` | `.\audit.exe --input data/brute.log --threshold 6 --out report.txt` | 告警1条，计数6，时间 10:00:00 ~ 10:01:40（验证阈值可配置） | 待填 |
-| T8 | 不存在的文件 | `.\audit.exe --input data/none.log` | 提示“加载失败/文件打不开”，退出码1 | 待填 |
-| T9 | 非法数值 | `.\audit.exe --window abc --input data/sample.log` | 提示“--window 必须是1到86400之间的整数”，退出码1 | 待填 |
-| T10 | 帮助 | `.\audit.exe --help` | 打印用法说明，退出码0 | 待填 |
+| T1 | `data/sample.log` | `.\audit.exe --input data/sample.log --out report.txt` | 共20条，成功17，失败3，失败率15.00%，不同IP6，不同账号6，告警0条 | 通过：共20条，成功17，失败3，失败率15.00%，不同IP6，不同账号6，告警0条，退出码0 |
+| T2 | `data/brute.log` | `.\audit.exe --input data/brute.log --out report.txt` | 共6条，全失败，告警1条，类型“暴力破解”，计数5，时间 10:00:00 ~ 10:01:20 | 通过：共6条，全失败，告警1条“暴力破解”，计数5，时间 10:00:00 ~ 10:01:20，退出码0 |
+| T3 | `data/stuffing.log` | `.\audit.exe --input data/stuffing.log --out report.txt` | 共5条，全失败，告警1条，类型“撞库”，计数5（不同 IP），时间 11:00:00 ~ 11:02:00 | 通过：共5条，全失败，告警1条“撞库”，计数5，时间 11:00:00 ~ 11:02:00，退出码0 |
+| T4 | `data/success_after_fail.log` | `.\audit.exe --input data/success_after_fail.log --out report.txt` | 共6条，成功1，失败5，告警1条，类型“失败后成功”，计数5，时间 09:00:00 ~ 09:50:00 | 通过：共6条，成功1，失败5，失败率83.33%，告警1条“失败后成功”，计数5，时间 09:00:00 ~ 09:50:00，退出码0 |
+| T5 | `data/bad.log` | `.\audit.exe --input data/bad.log --out report.txt` | 加载1条，坏行6条，告警0条，程序不崩溃 | 通过：加载1条，坏行6条，告警0条，程序未崩溃，退出码0 |
+| T6 | `data/brute.log` | `.\audit.exe --input data/brute.log --window 60 --out report.txt` | 告警0条（6次失败跨度100秒，60秒窗口内最多4次，验证窗口边界为“≤ T”） | 通过：告警0条，退出码0 |
+| T7 | `data/brute.log` | `.\audit.exe --input data/brute.log --threshold 6 --out report.txt` | 告警1条，计数6，时间 10:00:00 ~ 10:01:40（验证阈值可配置） | 通过：告警1条“暴力破解”，计数6，时间 10:00:00 ~ 10:01:40，退出码0 |
+| T8 | 不存在的文件 | `.\audit.exe --input data/none.log` | 提示“加载失败/文件打不开”，退出码1 | 通过：输出“加载失败: data/none.log”与“原因: 文件打不开，检查路径是否正确”，退出码1 |
+| T9 | 非法数值 | `.\audit.exe --window abc --input data/sample.log` | 提示“--window 必须是1到86400之间的整数”，退出码1 | 通过：输出“错误: --window 必须是 1 到 86400 之间的整数”并打印用法，退出码1 |
+| T10 | 帮助 | `.\audit.exe --help` | 打印用法说明，退出码0 | 通过：打印完整用法与参数说明，退出码0 |
+
+**测试结论：10 条用例全部通过，编译零警告（`-Wall -Wextra -std=c11`）。**
 
 ## 预期结果说明
 
@@ -36,4 +38,27 @@
 
 | 行数 | 命令 | 耗时（秒） | 备注 |
 |---|---|---|---|
-| 100000 | `.\audit.exe --input data/big.log --out report.txt` | 待填 | 用 `Measure-Command { ... }` 计时 |
+| 100000 | `.\audit.exe --input data/big.log --out report.txt` | 0.42（三次：0.44 / 0.43 / 0.38，取平均） | 编译选项 `-O0`；日志行 100000，坏行 0 |
+
+### 10 万行实测摘要
+
+| 指标 | 数值 |
+|---|---|
+| 总条数 | 100000 |
+| 成功 / 失败 | 19930 / 80070 |
+| 失败率 | 80.07% |
+| 不同 IP 数 | 236 |
+| 不同账号数 | 199 |
+| 告警条数 | 6599 |
+| 报告文件大小 | 920 KB |
+| 单条日志结构体大小 | 96 字节（`sizeof(LogEntry)`） |
+
+内存占用估算：日志数组按扩容策略最终容量 131072 条，占用 131072 × 96 B ≈ 12.6 MB；检测阶段额外申请一个失败记录的指针数组（约 0.6 MB），峰值内存约 13–15 MB。
+
+### 复杂度说明
+
+- 排序：每条规则一次 `qsort`，O(n log n)
+- 规则 A：按 IP 分组后双指针扫描，O(n)
+- 规则 B：窗口内两两比较统计不同 IP，最坏 O(n·w)，w 为窗口内记录数；已加“窗口条数少于阈值直接跳过”的剪枝
+- 规则 C：一次线性扫描，O(n)
+- Top N：按 IP 排序后分组累加，再一次排序，O(n log n)
